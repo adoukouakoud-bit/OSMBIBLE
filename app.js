@@ -345,6 +345,9 @@ document.addEventListener('input',e=>{if(e.target.id==='vo'){S.cfg.vol=+e.target
 document.addEventListener('change',e=>{if(e.target.id==='vo')sauve('cfg');const k=e.target.dataset.c;if(k==='nom'||k==='age'){const v=e.target.value.trim(),ok=k==='nom'?v:ageOk(v);if(ok){S.cfg[k]=k==='age'?+v:v;sauve('cfg')}else e.target.value=S.cfg[k];$('pe').textContent=ok?'C’est enregistré.':k==='nom'?'Le pseudo ne peut pas être vide.':'Écris ton âge en chiffres, entre 5 et 120.';return}if(k){S.cfg[k]=e.target.type==='checkbox'?+e.target.checked:e.target.value;sauve('cfg');if(k==='rap'||k==='abs'){garde();$(e.target.id)?.focus({preventScroll:true})}}});
 
 refait();rend();
+/* mise à jour : le site compare sa version à celle en ligne, et se recharge s'il est en retard (jamais pendant une lecture, un quiz ou un jeu) */
+let nvu=0;async function neuve(){const v=window.VERSION;if(!v||document.hidden||Date.now()-nvu<20000)return;nvu=Date.now();try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const n=(await r.json()).v;if(!n||n===v||['quiz','jeu','lire','bienv'].includes(vue)||$('dlg').open)return;if(sessionStorage.getItem('maj')===n)return;sessionStorage.setItem('maj',n);await fetch(location.pathname,{cache:'reload'});location.replace(location.pathname+'?v='+n)}catch{}}
+neuve();document.addEventListener('visibilitychange',neuve);addEventListener('pageshow',neuve);
 (async()=>{const fin=setTimeout(()=>{pret=true;if(vue==='amis')amis()},10000);try{const [d,u]=await Promise.all([window.claude?.use('db'),window.claude?.use('user')]),i=d&&u&&await u.id();if(i){
  const c=d.collection('data/users/'+i),s=await c.get();let ch=0;const loin={};for(const x of s.docs)loin[x.id]=x.data();
  if(!s.metadata?.fromCache||s.docs.length){for(const k in S)if(loin[k]&&(loin[k].at||0)>(S[k].at||0)){S[k]={...vide()[k],...JSON.parse(JSON.stringify(loin[k]))};ch=1}}
